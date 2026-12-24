@@ -3,15 +3,17 @@ name: Atualizar Resultados RJ
 on:
   workflow_dispatch: # Permite rodar manualmente na aba Actions para testar
   schedule:
-    # Horários em UTC (Brasília = UTC-3)
-    # 09h35 BRT = 12:35 UTC (PPT)
-    # 11h35 BRT = 14:35 UTC (PTM)
-    # 14h35 BRT = 17:35 UTC (PT)
-    # 16h35 BRT = 19:35 UTC (PTV)
-    # 18h35 BRT = 21:35 UTC (PTN)
-    # 21h35 BRT = 00:35 UTC (Corujinha)
-    - cron: "35 12,14,17,19,21 * * *"
-    - cron: "35 0 * * *"
+    # Horários em UTC (Rio = UTC-3). Até 4 tentativas por sorteio; o coletor só acessa o site se faltar resultado.
+    # 9h, 11h, 14h, 16h e 18h: aos 35, 45 e 55 minutos, e às 10 da hora seguinte
+    - cron: "35,45,55 12,14,17,19,21 * * *"
+    - cron: "10 13,15,18,20,22 * * *"
+    # Federal: 20h15 e 20h35
+    - cron: "15,35 23 * * *"
+    # Coruja: 21h35, 21h45, 21h55 e 22h15
+    - cron: "35,45,55 0 * * *"
+    - cron: "15 1 * * *"
+
+concurrency: atualizar
 
 permissions:
   contents: write
@@ -31,10 +33,11 @@ jobs:
       - name: Rodar coletor
         run: python scripts/coletar.py
 
-      - name: Salvar resultados.json se mudou
+      - name: Salvar se mudou
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add resultados.json
-          git diff --cached --quiet || git commit -m "chore: atualizar resultados $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git add *.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: atualizar resultados $(date -u +'%Y-%m-%d %H:%M UTC')"
           git push
