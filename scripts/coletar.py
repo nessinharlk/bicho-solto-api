@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -68,10 +69,10 @@ def montar_premios(milhares: list[str]) -> list[dict]:
     return premios
 
 
-def extrair_sorteios_do_texto(texto: str) -> tuple[str, list[dict]]:
+def extrair_sorteios_do_texto(texto: str) -> dict[str, list[dict]]:
     """
     Lê os blocos "Resultado PT-RJ 14:30 24/12/2026 ... 1º 3700 25 Vaca ...".
-    Usa a data escrita em cada bloco, nunca a do relógio, e devolve só o dia mais novo: (data, sorteios).
+    Usa a data escrita em cada bloco, nunca a do relógio, e devolve os sorteios de cada dia: {data: [sorteios]}.
     Um prêmio só vale se o grupo publicado ao lado bater com o número.
     """
     cabecalho = re.compile(
@@ -102,53 +103,88 @@ def extrair_sorteios_do_texto(texto: str) -> tuple[str, list[dict]]:
                 "premios": montar_premios(milhares),
             })
 
-    if not por_dia:
-        return "", []
-    data = max(por_dia)
-    ordem = ["PPT", "PTM", "PT", "PTV", "PTN", "FEDERAL", "CORUJA"]
-    return data, [por_dia[data][s] for s in ordem if s in por_dia[data]]
+    return {data: em_ordem(sorteios.values()) for data, sorteios in por_dia.items()}
 
 
-def coletar_bichocerto() -> tuple[str, list[dict]]:
+ORDEM = ["PPT", "PTM", "PT", "PTV", "PTN", "FEDERAL", "CORUJA"]
+DIAS_NO_HISTORICO = 100
+# a partir de que hora cada sorteio já deveria ter saído
+HORAS = {"PPT": "09:30", "PTM": "11:30", "PT": "14:30", "PTV": "16:30", "PTN": "18:30", "FEDERAL": "20:00", "CORUJA": "21:30"}
+
+
+def em_ordem(sorteios) -> list[dict]:
+    return sorted(sorteios, key=lambda s: ORDEM.index(s["horario"]))
+
+
+def juntar(antigos: list[dict], novos: list[dict]) -> list[dict]:
+    """O número novo corrige o antigo; o que já estava salvo não some."""
+    return em_ordem({s["horario"]: s for s in antigos + novos}.values())
+
+
+def faltando(agora: datetime, salvos: list[dict]) -> list[str]:
+    """Sorteios de hoje que já deveriam ter saído e ainda não estão salvos."""
+    if agora.weekday() == 6:
+        esperados = ["PT", "PTV"]
+    elif agora.weekday() == 2:
+        esperados = ["PPT", "PTM", "PT", "PTV", "FEDERAL", "CORUJA"]
+    else:
+        esperados = ["PPT", "PTM", "PT", "PTV", "PTN", "CORUJA"]
+    tem = {s["horario"] for s in salvos}
+    return [s for s in esperados if HORAS[s] <= agora.strftime("%H:%M") and s not in tem]
+
+
+def ler_json(caminho: Path, vazio: dict) -> dict:
+    return json.loads(caminho.read_text(encoding="utf-8")) if caminho.exists() else vazio
+
+
+def gravar(caminho: Path, dados: dict, recuo=None) -> None:
+    caminho.write_text(json.dumps(dados, ensure_ascii=False, indent=recuo), encoding="utf-8")
+
+
+def coletar_bichocerto() -> dict[str, list[dict]]:
     url = "https://bichocerto.com/resultados/rj/para-todos/"
     html = baixar_html(url)
     texto = limpar_texto(html)
     return extrair_sorteios_do_texto(texto)
 
 
-def main():
-    fuso_br = timezone(timedelta(hours=-3))
-    agora = datetime.now(fuso_br)
-    caminho = Path("resultados.json")
+def main(agora=None, coletar=coletar_bichocerto, pasta=Path(".")):
+    agora = agora or datetime.now(timezone(timedelta(hours=-3)))
+    hoje = agora.strftime("%Y-%m-%d")
+    arquivo, arquivo_historico = pasta / "resultados.json", pasta / "historico.json"
+    atual = ler_json(arquivo, {"data": "", "sorteios": []})
+    historico = ler_json(arquivo_historico, {"banca": "RJ", "dias": []})
+    dias = {d["data"]: d["sorteios"] for d in historico["dias"]}
+    if atual["data"]:
+        dias[atual["data"]] = juntar(dias.get(atual["data"], []), atual["sorteios"])
 
-    fontes = [
-        ("bichocerto", coletar_bichocerto),
-    ]
+    # nas tentativas automáticas, só acessa o site se ainda faltar algum sorteio
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and not faltando(agora, dias.get(hoje, [])):
+        print("Nada faltando agora. Não acessei o site.")
+        return
 
-    for nome_fonte, func in fontes:
-        try:
-            print(f"Tentando fonte: {nome_fonte}...")
-            data, sorteios = func()
-            if sorteios and data <= agora.strftime("%Y-%m-%d"):
-                saida = {
-                    "banca": "RJ",
-                    "data": data,
-                    "atualizado_em": agora.isoformat(timespec="seconds"),
-                    "fonte": nome_fonte,
-                    "status": "online",
-                    "sorteios": sorteios,
-                }
-                caminho.write_text(
-                    json.dumps(saida, ensure_ascii=False, indent=2),
-                    encoding="utf-8",
-                )
-                print(f"Sucesso com {nome_fonte}! {len(sorteios)} sorteio(s) salvo(s).")
-                return
-            print(f"Fonte {nome_fonte} não retornou sorteios válidos.")
-        except Exception as e:
-            print(f"Erro na fonte {nome_fonte}: {e}")
+    try:
+        achados = {d: s for d, s in coletar().items() if d <= hoje}
+    except Exception as e:
+        print(f"Erro na busca: {e}")
+        achados = {}
+    if not achados:
+        print("Nenhum sorteio válido desta vez. Mantendo o que já estava salvo.")
+        return
 
-    print("Nenhuma fonte funcionou desta vez. Mantendo o último resultados.json válido.")
+    for data, sorteios in achados.items():
+        dias[data] = juntar(dias.get(data, []), sorteios)
+    data = max(dias)
+    corte = (datetime.strptime(data, "%Y-%m-%d") - timedelta(days=DIAS_NO_HISTORICO)).strftime("%Y-%m-%d")
+    lista = [{"data": d, "sorteios": dias[d]} for d in sorted(dias, reverse=True) if d >= corte]
+    momento = agora.isoformat(timespec="seconds")
+
+    # só grava quando muda algum número
+    if (atual["data"], atual["sorteios"]) != (data, dias[data]):
+        gravar(arquivo, {"banca": "RJ", "data": data, "atualizado_em": momento, "fonte": "bichocerto", "status": "online", "sorteios": dias[data]}, 2)
+    if historico["dias"] != lista:
+        gravar(arquivo_historico, {"banca": "RJ", "atualizado_em": momento, "dias": lista})
+    print(f"{data}: {len(dias[data])} sorteio(s). Histórico: {len(lista)} dia(s).")
 
 
 if __name__ == "__main__":
