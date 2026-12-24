@@ -1,0 +1,30 @@
+{
+  "banca": "RJ",
+  "data": "2026-12-24",
+  "atualizado_em": "2026-12-24T14:00:00-03:00",
+  "status": "exemplo",
+  "sorteios": [
+    {
+      "horario": "PTM",
+      "nome": "Para Todos Manhã",
+      "premios": [
+        { "posicao": 1, "milhar": "4825", "grupo": "07", "bicho": "Carneiro" },
+        { "posicao": 2, "milhar": "1904", "grupo": "01", "bicho": "Avestruz" },
+        { "posicao": 3, "milhar": "7356", "grupo": "14", "bicho": "Gato" },
+        { "posicao": 4, "milhar": "0238", "grupo": "10", "bicho": "Coelho" },
+        { "posicao": 5, "milhar": "9108", "grupo": "02", "bicho": "Águia" }
+      ]
+    },
+    {
+      "horario": "PT",
+      "nome": "Para Todos",
+      "premios": [
+        { "posicao": 1, "milhar": "6534", "grupo": "09", "bicho": "Cobra" },
+        { "posicao": 2, "milhar": "2044", "grupo": "11", "bicho": "Cavalo" },
+        { "posicao": 3, "milhar": "8719", "grupo": "05", "bicho": "Cachorro" },
+        { "posicao": 4, "milhar": "3196", "grupo": "24", "bicho": "Veado" },
+        { "posicao": 5, "milhar": "5480", "grupo": "20", "bicho": "Peru" }
+      ]
+    }
+  ]
+}
