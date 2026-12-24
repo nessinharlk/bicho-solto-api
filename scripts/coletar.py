@@ -68,53 +68,49 @@ def montar_premios(milhares: list[str]) -> list[dict]:
     return premios
 
 
-def extrair_sorteios_do_texto(texto: str) -> list[dict]:
+def extrair_sorteios_do_texto(texto: str) -> tuple[str, list[dict]]:
     """
-    Procura blocos de horários do Rio (PPT, PTM, PT, PTV, PTN, Coruja/Corujinha, Federal)
-    e captura as primeiras 5 milhares válidas (4 dígitos) após cada cabeçalho.
+    Lê os blocos "Resultado PT-RJ 14:30 24/12/2026 ... 1º 3700 25 Vaca ...".
+    Usa a data escrita em cada bloco, nunca a do relógio, e devolve só o dia mais novo: (data, sorteios).
+    Um prêmio só vale se o grupo publicado ao lado bater com o número.
     """
-    padrao_bloco = re.compile(
-        r"\b(PPT|PTM|PTV|PTN|CORUJINHA|CORUJA|FEDERAL|PT)\b",
+    cabecalho = re.compile(
+        r"Resultado\s+(PPT|PTM|PTV|PTN|PT|CORUJINHA|CORUJA|FEDERAL)\b\D*?(?:\d{1,2}[:h]\d{0,2}\s+)?(\d{2})/(\d{2})/(\d{4})",
         flags=re.I,
     )
-    matches = list(padrao_bloco.finditer(texto))
-    encontrados: dict[str, dict] = {}
+    matches = list(cabecalho.finditer(texto))
+    por_dia: dict[str, dict[str, dict]] = {}
 
     for idx, match in enumerate(matches):
-        sigla_raw = match.group(1).upper()
-        sigla = "CORUJA" if sigla_raw in ("CORUJA", "CORUJINHA") else sigla_raw
-        if sigla in encontrados:
-            continue
+        sigla = match.group(1).upper()
+        sigla = "CORUJA" if sigla == "CORUJINHA" else sigla
+        data = f"{match.group(4)}-{match.group(3)}-{match.group(2)}"
+        fim = matches[idx + 1].start() if idx + 1 < len(matches) else len(texto)
+        trecho = texto[match.end():fim]
 
-        inicio = match.end()
-        fim = matches[idx + 1].start() if idx + 1 < len(matches) else min(len(texto), inicio + 500)
-        trecho = texto[inicio:fim]
+        milhares = []
+        for posicao in range(1, 6):
+            achado = re.search(rf"(?<!\d){posicao}\s*º\D*?(\d{{4}})\s+(\d{{1,2}})(?!\d)", trecho)
+            if not achado or int(milhar_para_grupo_e_bicho(achado.group(1))[0]) != int(achado.group(2)):
+                break
+            milhares.append(achado.group(1))
 
-        # Captura milhares no formato "1º 1234", "1º - 1234" ou números isolados de 4 dígitos
-        milhares = re.findall(r"(?:\b\d{1,2}\s*[º°o]\s*[-:]?\s*)?(\b\d{4}\b)", trecho)
-        # Filtra anos comuns (ex: 2025, 2026) que podem aparecer em datas no cabeçalho
-        milhares = [m for m in milhares if m not in ("2024", "2025", "2026", "2027")]
-
-        if len(milhares) >= 5:
-            encontrados[sigla] = {
+        if len(milhares) == 5:
+            por_dia.setdefault(data, {}).setdefault(sigla, {
                 "horario": sigla,
                 "nome": NOMES_SORTEIOS.get(sigla, sigla),
-                "premios": montar_premios(milhares[:5]),
-            }
+                "premios": montar_premios(milhares),
+            })
 
+    if not por_dia:
+        return "", []
+    data = max(por_dia)
     ordem = ["PPT", "PTM", "PT", "PTV", "PTN", "FEDERAL", "CORUJA"]
-    return [encontrados[s] for s in ordem if s in encontrados]
+    return data, [por_dia[data][s] for s in ordem if s in por_dia[data]]
 
 
-def coletar_bichocerto() -> list[dict]:
+def coletar_bichocerto() -> tuple[str, list[dict]]:
     url = "https://bichocerto.com/resultados/rj/para-todos/"
-    html = baixar_html(url)
-    texto = limpar_texto(html)
-    return extrair_sorteios_do_texto(texto)
-
-
-def coletar_portalbrasil() -> list[dict]:
-    url = "https://portalbrasil.net/jogodobicho/resultado-do-jogo-do-bicho/"
     html = baixar_html(url)
     texto = limpar_texto(html)
     return extrair_sorteios_do_texto(texto)
@@ -127,17 +123,16 @@ def main():
 
     fontes = [
         ("bichocerto", coletar_bichocerto),
-        ("portalbrasil", coletar_portalbrasil),
     ]
 
     for nome_fonte, func in fontes:
         try:
             print(f"Tentando fonte: {nome_fonte}...")
-            sorteios = func()
-            if sorteios:
+            data, sorteios = func()
+            if sorteios and data <= agora.strftime("%Y-%m-%d"):
                 saida = {
                     "banca": "RJ",
-                    "data": agora.strftime("%Y-%m-%d"),
+                    "data": data,
                     "atualizado_em": agora.isoformat(timespec="seconds"),
                     "fonte": nome_fonte,
                     "status": "online",
