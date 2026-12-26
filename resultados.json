@@ -1,7 +1,7 @@
 {
   "banca": "RJ",
   "data": "2026-12-26",
-  "atualizado_em": "2026-12-26T14:49:27-03:00",
+  "atualizado_em": "2026-12-26T18:17:15-03:00",
   "fonte": "bichocerto",
   "status": "online",
   "sorteios": [
@@ -110,6 +110,42 @@
           "milhar": "0106",
           "grupo": "02",
           "bicho": "Águia"
+        }
+      ]
+    },
+    {
+      "horario": "PTV",
+      "nome": "Para Todos Vespertino",
+      "premios": [
+        {
+          "posicao": 1,
+          "milhar": "6951",
+          "grupo": "13",
+          "bicho": "Galo"
+        },
+        {
+          "posicao": 2,
+          "milhar": "2369",
+          "grupo": "18",
+          "bicho": "Porco"
+        },
+        {
+          "posicao": 3,
+          "milhar": "2654",
+          "grupo": "14",
+          "bicho": "Gato"
+        },
+        {
+          "posicao": 4,
+          "milhar": "7271",
+          "grupo": "18",
+          "bicho": "Porco"
+        },
+        {
+          "posicao": 5,
+          "milhar": "3396",
+          "grupo": "24",
+          "bicho": "Veado"
         }
       ]
     }
