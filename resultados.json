@@ -1,7 +1,7 @@
 {
   "banca": "RJ",
-  "data": "2026-12-28",
-  "atualizado_em": "2026-12-28T19:56:35-03:00",
+  "data": "2026-12-29",
+  "atualizado_em": "2026-12-29T17:25:37-03:00",
   "fonte": "bichocerto",
   "status": "online",
   "sorteios": [
@@ -11,33 +11,33 @@
       "premios": [
         {
           "posicao": 1,
-          "milhar": "2149",
-          "grupo": "13",
-          "bicho": "Galo"
+          "milhar": "4746",
+          "grupo": "12",
+          "bicho": "Elefante"
         },
         {
           "posicao": 2,
-          "milhar": "9459",
-          "grupo": "15",
-          "bicho": "Jacaré"
+          "milhar": "9964",
+          "grupo": "16",
+          "bicho": "Leão"
         },
         {
           "posicao": 3,
-          "milhar": "9719",
-          "grupo": "05",
-          "bicho": "Cachorro"
+          "milhar": "2114",
+          "grupo": "04",
+          "bicho": "Borboleta"
         },
         {
           "posicao": 4,
-          "milhar": "5849",
-          "grupo": "13",
-          "bicho": "Galo"
+          "milhar": "2806",
+          "grupo": "02",
+          "bicho": "Águia"
         },
         {
           "posicao": 5,
-          "milhar": "5216",
-          "grupo": "04",
-          "bicho": "Borboleta"
+          "milhar": "8770",
+          "grupo": "18",
+          "bicho": "Porco"
         }
       ]
     },
@@ -47,33 +47,33 @@
       "premios": [
         {
           "posicao": 1,
-          "milhar": "3210",
-          "grupo": "03",
-          "bicho": "Burro"
+          "milhar": "0372",
+          "grupo": "18",
+          "bicho": "Porco"
         },
         {
           "posicao": 2,
-          "milhar": "3736",
-          "grupo": "09",
-          "bicho": "Cobra"
+          "milhar": "4629",
+          "grupo": "08",
+          "bicho": "Camelo"
         },
         {
           "posicao": 3,
-          "milhar": "6114",
-          "grupo": "04",
-          "bicho": "Borboleta"
+          "milhar": "5781",
+          "grupo": "21",
+          "bicho": "Touro"
         },
         {
           "posicao": 4,
-          "milhar": "0656",
-          "grupo": "14",
-          "bicho": "Gato"
+          "milhar": "8004",
+          "grupo": "01",
+          "bicho": "Avestruz"
         },
         {
           "posicao": 5,
-          "milhar": "2343",
-          "grupo": "11",
-          "bicho": "Cavalo"
+          "milhar": "8560",
+          "grupo": "15",
+          "bicho": "Jacaré"
         }
       ]
     },
@@ -83,33 +83,33 @@
       "premios": [
         {
           "posicao": 1,
-          "milhar": "2150",
-          "grupo": "13",
-          "bicho": "Galo"
+          "milhar": "2671",
+          "grupo": "18",
+          "bicho": "Porco"
         },
         {
           "posicao": 2,
-          "milhar": "1602",
-          "grupo": "01",
-          "bicho": "Avestruz"
+          "milhar": "1924",
+          "grupo": "06",
+          "bicho": "Cabra"
         },
         {
           "posicao": 3,
-          "milhar": "2118",
-          "grupo": "05",
-          "bicho": "Cachorro"
+          "milhar": "0078",
+          "grupo": "20",
+          "bicho": "Peru"
         },
         {
           "posicao": 4,
-          "milhar": "7425",
-          "grupo": "07",
-          "bicho": "Carneiro"
+          "milhar": "0536",
+          "grupo": "09",
+          "bicho": "Cobra"
         },
         {
           "posicao": 5,
-          "milhar": "2362",
-          "grupo": "16",
-          "bicho": "Leão"
+          "milhar": "6134",
+          "grupo": "09",
+          "bicho": "Cobra"
         }
       ]
     },
@@ -119,69 +119,33 @@
       "premios": [
         {
           "posicao": 1,
-          "milhar": "7618",
-          "grupo": "05",
-          "bicho": "Cachorro"
-        },
-        {
-          "posicao": 2,
-          "milhar": "4870",
-          "grupo": "18",
-          "bicho": "Porco"
-        },
-        {
-          "posicao": 3,
-          "milhar": "0263",
-          "grupo": "16",
-          "bicho": "Leão"
-        },
-        {
-          "posicao": 4,
-          "milhar": "8731",
-          "grupo": "08",
-          "bicho": "Camelo"
-        },
-        {
-          "posicao": 5,
-          "milhar": "3152",
-          "grupo": "13",
-          "bicho": "Galo"
-        }
-      ]
-    },
-    {
-      "horario": "PTN",
-      "nome": "Para Todos Noite",
-      "premios": [
-        {
-          "posicao": 1,
-          "milhar": "2711",
-          "grupo": "03",
-          "bicho": "Burro"
-        },
-        {
-          "posicao": 2,
-          "milhar": "5006",
-          "grupo": "02",
-          "bicho": "Águia"
-        },
-        {
-          "posicao": 3,
-          "milhar": "8255",
-          "grupo": "14",
-          "bicho": "Gato"
-        },
-        {
-          "posicao": 4,
-          "milhar": "3573",
+          "milhar": "6075",
           "grupo": "19",
           "bicho": "Pavão"
         },
         {
+          "posicao": 2,
+          "milhar": "4601",
+          "grupo": "01",
+          "bicho": "Avestruz"
+        },
+        {
+          "posicao": 3,
+          "milhar": "4342",
+          "grupo": "11",
+          "bicho": "Cavalo"
+        },
+        {
+          "posicao": 4,
+          "milhar": "5865",
+          "grupo": "17",
+          "bicho": "Macaco"
+        },
+        {
           "posicao": 5,
-          "milhar": "8133",
-          "grupo": "09",
-          "bicho": "Cobra"
+          "milhar": "8890",
+          "grupo": "23",
+          "bicho": "Urso"
         }
       ]
     }
