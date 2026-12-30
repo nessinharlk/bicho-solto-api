@@ -1,7 +1,7 @@
 {
   "banca": "RJ",
   "data": "2026-12-29",
-  "atualizado_em": "2026-12-29T17:25:37-03:00",
+  "atualizado_em": "2026-12-29T23:11:23-03:00",
   "fonte": "bichocerto",
   "status": "online",
   "sorteios": [
@@ -146,6 +146,42 @@
           "milhar": "8890",
           "grupo": "23",
           "bicho": "Urso"
+        }
+      ]
+    },
+    {
+      "horario": "PTN",
+      "nome": "Para Todos Noite",
+      "premios": [
+        {
+          "posicao": 1,
+          "milhar": "0616",
+          "grupo": "04",
+          "bicho": "Borboleta"
+        },
+        {
+          "posicao": 2,
+          "milhar": "0131",
+          "grupo": "08",
+          "bicho": "Camelo"
+        },
+        {
+          "posicao": 3,
+          "milhar": "1475",
+          "grupo": "19",
+          "bicho": "Pavão"
+        },
+        {
+          "posicao": 4,
+          "milhar": "1131",
+          "grupo": "08",
+          "bicho": "Camelo"
+        },
+        {
+          "posicao": 5,
+          "milhar": "9899",
+          "grupo": "25",
+          "bicho": "Vaca"
         }
       ]
     }
