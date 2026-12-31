@@ -1,7 +1,7 @@
 {
   "banca": "RJ",
   "data": "2026-12-30",
-  "atualizado_em": "2026-12-30T16:52:17-03:00",
+  "atualizado_em": "2026-12-30T21:53:33-03:00",
   "fonte": "bichocerto",
   "status": "online",
   "sorteios": [
@@ -146,6 +146,42 @@
           "milhar": "7450",
           "grupo": "13",
           "bicho": "Galo"
+        }
+      ]
+    },
+    {
+      "horario": "PTN",
+      "nome": "Para Todos Noite",
+      "premios": [
+        {
+          "posicao": 1,
+          "milhar": "5222",
+          "grupo": "06",
+          "bicho": "Cabra"
+        },
+        {
+          "posicao": 2,
+          "milhar": "1567",
+          "grupo": "17",
+          "bicho": "Macaco"
+        },
+        {
+          "posicao": 3,
+          "milhar": "3456",
+          "grupo": "14",
+          "bicho": "Gato"
+        },
+        {
+          "posicao": 4,
+          "milhar": "7212",
+          "grupo": "03",
+          "bicho": "Burro"
+        },
+        {
+          "posicao": 5,
+          "milhar": "2672",
+          "grupo": "18",
+          "bicho": "Porco"
         }
       ]
     }
